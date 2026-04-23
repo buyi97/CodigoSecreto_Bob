@@ -1,0 +1,59 @@
+# Configuración de Render para el backend de Código Secreto
+# https://render.com/docs/yaml-spec
+
+services:
+  # Servicio Web para el backend
+  - type: web
+    name: codigo-secreto-backend
+    env: node
+    region: oregon # Cambia según tu preferencia: oregon, frankfurt, singapore, etc.
+    plan: free # Opciones: free, starter, standard, pro
+    buildCommand: npm install && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    
+    # Variables de entorno
+    envVars:
+      - key: NODE_ENV
+        value: production
+      
+      - key: PORT
+        value: 10000 # Puerto por defecto de Render
+      
+      - key: CORS_ORIGIN
+        sync: false # Configurar manualmente en Render Dashboard
+        # Ejemplo: https://tu-app.vercel.app
+      
+      - key: MAX_ROOMS
+        value: 100
+      
+      - key: MAX_PLAYERS_PER_ROOM
+        value: 20
+      
+      - key: ROOM_CODE_LENGTH
+        value: 6
+      
+      - key: DEFAULT_TURN_TIME_SECONDS
+        value: 90
+      
+      - key: DEFAULT_FIRST_TURN_TIME_SECONDS
+        value: 120
+      
+      - key: MIN_PLAYERS_TO_START
+        value: 4
+    
+    # Configuración de auto-deploy
+    autoDeploy: true
+    
+    # Branch a deployar
+    branch: main # Cambia si usas otra rama
+    
+    # Configuración de health check
+    healthCheck:
+      path: /health
+      interval: 30 # segundos
+      timeout: 10 # segundos
+      unhealthyThreshold: 3
+      healthyThreshold: 2
+
+# Made with Bob
